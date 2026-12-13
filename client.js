@@ -3429,6 +3429,14 @@ body[data-ds-dark-theme] .dshp-rewind-item span{color:var(--dsw-alias-label-tert
 		}
 
 
+		const WELCOME_KEY = "dsh-purge-user-notice-v1";
+		function readWelcomeAck() {
+			try { return window.localStorage.getItem(WELCOME_KEY) === "1"; } catch { return false; }
+		}
+		function writeWelcomeAck() {
+			try { window.localStorage.setItem(WELCOME_KEY, "1"); } catch { /* ignore */ }
+		}
+
 		let dockBus = { open: false, tab: "clean", authOpen: false, pending: "tab", listeners: new Set() };
 		function getDock() { return dockBus; }
 		function setDock(patch) {

@@ -1,3 +1,19 @@
+# 1.1.77
+
+## 中文
+
+- 版本 **1.1.77**：修 1.1.76 的致命回归——**装完侧栏启动按钮/chip 不出现，插件整个挂不上**。
+- 根因：1.1.76 删红队时，把 `readWelcomeAck` / `writeWelcomeAck`（以及 `WELCOME_KEY`）一起删了，但**保留了安装须知 `WelcomeNotice`**，它仍在 `useState(() => !readWelcomeAck())` 和确认按钮里调用这两个函数。组件一渲染就 `ReferenceError: readWelcomeAck is not defined`，导致 `shell.overlay` 整个注册项渲染失败 → 启动按钮、chip、清洗页全部不显示。
+- 修复：补回 `WELCOME_KEY` 与两个读写函数（安装须知所需，与红队无关）。`WELCOME_KEY` 沿用原值，升级后不会重弹须知。
+- 验证：写了一个运行时冒烟脚本，用桩真正执行 client.js 工厂 → `apply(ctx)` → 递归渲染每个 slot 组件。**已装的 1.1.76 精确复现 `readWelcomeAck is not defined`；修复版两个 slot 全部渲染 0 报错**。`node --check` 通过；`AUTH_KEY` 等红队授权符号 0 残留引用。
+
+## English
+
+- **1.1.77**: fixes a fatal regression in 1.1.76 — **the dock launcher button/chip does not appear after install; the plugin fails to mount entirely**.
+- Root cause: while deleting the red-team code in 1.1.76, `readWelcomeAck` / `writeWelcomeAck` (and `WELCOME_KEY`) were removed, but the install notice `WelcomeNotice` was kept and still calls them in `useState(() => !readWelcomeAck())` and its confirm button. Rendering it throws `ReferenceError: readWelcomeAck is not defined`, so the whole `shell.overlay` registration fails to render — launcher button, chip, and Clean page all disappear.
+- Fix: restore `WELCOME_KEY` and the two accessor functions (needed by the install notice, unrelated to red team). `WELCOME_KEY` keeps its original value so upgrading users are not re-prompted.
+- Verified with a runtime smoke script that stubs React, executes the client.js factory → `apply(ctx)` → recursively renders every slot component. **The installed 1.1.76 reproduces `readWelcomeAck is not defined` exactly; the fixed build renders both slots with zero errors.** `node --check` passes and no red-team auth symbols (`AUTH_KEY` etc.) are left dangling.
+
 # 1.1.76
 
 ## 中文
