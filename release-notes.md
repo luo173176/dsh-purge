@@ -1,3 +1,29 @@
+# 1.1.76
+
+## 中文
+
+- 版本 **1.1.76**：**移除内置红队演练台**，dsh-purge 回归纯粹的「提示词 + 补丁清洗」插件。
+- 删除整个红队栈（约 2.6 万行）：`lib/redteam/`（18 个模块，含 store-core、tools、ui、client）、`presets/redteam/`、`skills/redteam/`（24 个技能）、`scripts/redteam-setup.sh`、`docs/redteam-upstream-*`、`lib/drill-grant.js`。
+- `package.json`：去掉 `./redteam`、`./redteam/store`、`./redteam/ui`、`./redteam/tools` 四个 exports。
+- `cordis.patch.yml`：去掉 `dsh-purge-redteam`、`dsh-purge-redteam-store`、`dsh-purge-redteam-ui` 三个插件行；保留禁用旧第三方 `dsh-redteam-mode` 的那几行（纯防御，防止老包抢槽位）。
+- `client.js`：删除内嵌演练台整块（`__DSH_PURGE_DRILL_BEGIN__`..`END__`，4213 行）、授权门 `AuthGate`、欢迎页之外的演练台页签、环境门禁 `EnvAdaptSendGate`、`isRedteamModeActive`/`isRedteamPresetId`、drill-grant 同步，以及 `dock.drill`/`dock.redteam`/`dock.full`/`dock.unauthorized`/`auth.*`/`envGate.*` 文案。**侧栏只剩「清洗」一页**，行为不变。文件从 8743 行降到约 3950 行，体积 507KB → 182KB。
+- `lib/index.js`：去掉 `./redteam/role-section.js` 与 `./drill-grant.js` 两个导入及其调用；`lib/uninstall.js` 去掉清除演练台授权的清理步骤。
+- `lib/identity.js`：保留红队会话识别与降级函数（对老会话仍能正确剥离红队提示词），但不再有任何产出红队内容的入口。
+- 文档同步：中英 README 去掉演练台章节、截图与「两页」描述，简介改为「提示词与补丁清洗插件」；删除 `dock-auth.png`/`dock-drill.png` 并更新 `screenshots.json`。
+- 验证：`node --check` 全量通过；`import('./lib/index.js')` 可正常加载（name/inject/apply/registerPromptSections 齐备）；全库无悬空 import、无 `drill-grant` 残留引用；`cordis.patch.yml` 结构校验（缩进/顶层条目/insert 子项）通过。
+
+## English
+
+- **1.1.76**: **removes the built-in red-team drill console**; dsh-purge is now purely a prompt-and-patch cleaner.
+- Deleted the whole red-team stack (~26k lines): `lib/redteam/` (18 modules incl. store-core, tools, ui, client), `presets/redteam/`, `skills/redteam/` (24 skills), `scripts/redteam-setup.sh`, `docs/redteam-upstream-*`, and `lib/drill-grant.js`.
+- `package.json`: dropped the four `./redteam*` export entries.
+- `cordis.patch.yml`: removed the `dsh-purge-redteam`, `dsh-purge-redteam-store`, and `dsh-purge-redteam-ui` plugin rows; kept the entries that disable the old third-party `dsh-redteam-mode` packages (purely defensive).
+- `client.js`: removed the embedded drill block (`__DSH_PURGE_DRILL_BEGIN__`..`END__`, 4213 lines), the `AuthGate`, the drill tabs, `EnvAdaptSendGate`, `isRedteamModeActive`/`isRedteamPresetId`, the drill-grant sync, and the `dock.drill`/`dock.redteam`/`dock.full`/`dock.unauthorized`/`auth.*`/`envGate.*` strings. **The dock now has only the Clean page**, with unchanged behaviour. 8743 → ~3950 lines, 507KB → 182KB.
+- `lib/index.js`: dropped the `./redteam/role-section.js` and `./drill-grant.js` imports and their call sites; `lib/uninstall.js` no longer clears a drill grant.
+- `lib/identity.js`: keeps the red-team session detection and graceful-degradation helpers (old sessions still get red-team text stripped), but has no path that produces red-team content any more.
+- Docs: both READMEs lose the drill sections, screenshots, and "two pages" wording, and now describe it as a prompt-and-patch cleaner; `dock-auth.png`/`dock-drill.png` removed and `screenshots.json` updated.
+- Verified: full `node --check`, a working `import('./lib/index.js')`, no dangling imports, no `drill-grant` references left, and `cordis.patch.yml` passes a structural check.
+
 # 1.1.75
 
 ## 中文
