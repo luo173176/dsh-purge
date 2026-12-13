@@ -1,3 +1,25 @@
+# 1.1.75
+
+## 中文
+
+- 版本 **1.1.75**：dsh-purge **不再依赖 `dsh-legacy-prompt-vars`**（或任何外部提示词变量 shim）。
+- 根因：DSH 0.3.0-rc.1 只注册 `provider` / `model` 两个提示词变量。dsh-purge 的 `cordis.patch.yml` 与 `lib/identity.js` 都在写 `{{cwd}}`，宿主没注册该变量时 `interpolate` 会抛 `unknown prompt variable "{{cwd}}"`，整轮 `system-prompt` 组装失败、模型根本不被调用。此前靠第三方 shim 补注册才没炸。
+- 修法一（不再产出占位符）：`overlayOfficialIdentity()` 改用新增的 `cwdOnlySuffix(context)`，直接输出**字面工作目录**；`cordis.patch.yml` 的 `personaSuffix` 留空，目录由组装时补。`stripHarnessPersona()` 不再把身份句替换成 `Working directory: {{cwd}}.`，而是直接删除（目录另有来源）。
+- 修法二（自己注册，双保险）：新增 `registerCwdVariable(ctx)`，在 `registerPromptSections()` 开头调用，用 `systemPrompt.variable("cwd", …)` 自行注册。已有同名注册时**自动让路**（返回 `already_registered`，不覆盖 shim）；宿主没有 `variable` API 或 `systemPrompt` 未注入时安静跳过，不影响其它补丁。
+- `resolveCwd(context)` 依次尝试 `context.cwd` / `workingDirectory` / `agent.cwd` / `agent.options.cwd`，最后退回 `process.cwd()`，取不到时给出中性句而非空串。
+- 清理 `lib/core.js` 里两个已无引用的死常量（`ALLOW_EXEC_PERSONA_BLOCK` / `ALLOW_EXEC_PERSONA_LINE`），它们也含 `{{cwd}}`。
+- 验证：新增三组自测——字面路径与多来源解析、`registerCwdVariable` 的注册/让路/跳过四种分支、以及模拟 DSH `interpolate`（未注册变量即抛）的端到端渲染。**关键结论：即使完全不注册 `cwd`、把 shim 删掉，所有段仍能正常渲染**。`node --check` 全量通过，`cordis.patch.yml` 解析后不含 `{{cwd}}`。
+
+## English
+
+- **1.1.75**: dsh-purge no longer depends on `dsh-legacy-prompt-vars` (or any external prompt-variable shim).
+- Root cause: DSH 0.3.0-rc.1 registers only `provider` and `model`. Both `cordis.patch.yml` and `lib/identity.js` wrote `{{cwd}}`, and an unregistered variable makes `interpolate` throw `unknown prompt variable "{{cwd}}"` — the whole `system-prompt` assembly fails and the model is never called. A third-party shim was silently supplying the registration.
+- Fix 1 (stop emitting the placeholder): `overlayOfficialIdentity()` now uses the new `cwdOnlySuffix(context)` and writes the **literal working directory**; `personaSuffix` in `cordis.patch.yml` is left empty and the directory is added during assembly. `stripHarnessPersona()` deletes the identity sentence instead of replacing it with `Working directory: {{cwd}}.`.
+- Fix 2 (register it ourselves, belt and braces): new `registerCwdVariable(ctx)`, called at the top of `registerPromptSections()`, registers `cwd` through `systemPrompt.variable("cwd", …)`. An existing registration wins (`already_registered`, never overwritten); a host without the `variable` API or without `systemPrompt` is skipped quietly.
+- `resolveCwd(context)` tries `context.cwd` / `workingDirectory` / `agent.cwd` / `agent.options.cwd`, then `process.cwd()`, and returns a neutral sentence rather than an empty string.
+- Removed two dead constants in `lib/core.js` (`ALLOW_EXEC_PERSONA_BLOCK` / `ALLOW_EXEC_PERSONA_LINE`) that also carried `{{cwd}}`.
+- Verified with three new self-tests: literal-path and multi-source resolution, all four `registerCwdVariable` branches, and an end-to-end render against a simulated DSH `interpolate` that throws on unregistered variables. **Key result: every section still renders with no `cwd` registration at all and the shim removed.** Full `node --check` passes and the parsed `cordis.patch.yml` contains no `{{cwd}}`.
+
 # 1.1.74
 
 ## 中文

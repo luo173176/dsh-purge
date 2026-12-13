@@ -24,11 +24,15 @@
   name: dsh-redteam-mode/ui
   disabled: true
 
+# personaSuffix 不再写 {{cwd}}：DSH 只注册 provider / model，未注册变量会让
+# 整轮 system-prompt 组装抛 unknown prompt variable，模型根本不被调用。
+# 工作目录由 lib/identity.js 的 overlayOfficialIdentity() 在组装时以字面路径补上，
+# 这里留空即可，插件也不再依赖 dsh-legacy-prompt-vars 之类的变量 shim。
 - id: system-prompt
   config:
     includeHarnessIdentity: false
     personaPrefix: ""
-    personaSuffix: Your working directory is {{cwd}}.
+    personaSuffix: ""
 
 - id: dsh-purge
   inject: [systemPrompt, tools]
