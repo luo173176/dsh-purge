@@ -1,3 +1,21 @@
+# 1.1.74
+
+## 中文
+
+- 版本 **1.1.74**，修 1.1.73 的两处「已落盘却报跳过」。
+- #87 挂全文注入在 0.3.0 上写入的注释是 `[dsh-purge] hang full prompt-inject every step`，但 markers 只认旧版 `[dsh-purge-87] hang needle uses LF`，于是每轮都判 skipped。#87 补上第二标记并改 `markersAny`：新旧两代任一命中即算已挂。
+- #40 在 0.3.0 的 `presentation` 锚点写的是 `complete prompt keeps inject`，不在 markers 列表里（原有三条都带 waterfall / agent-instructions 后缀），同样恒报 skipped。补上该短句。
+- 实测本机 0.3.0-rc.1 真实安装树：applied 62 → **64**，skipped 归零。剩余 `#71 missing_file` 与 14 项 `na` 属正常（梁神预设、hooks 插件、desktop-shell 本机都没有）。
+- 只改标记判定，不改任何替换逻辑；两处补丁早已正确写入宿主，本版让状态如实反映。
+
+## English
+
+- **1.1.74**, fixing two "written to disk but reported skipped" cases from 1.1.73.
+- On 0.3.0 the #87 hang-inject anchor writes `[dsh-purge] hang full prompt-inject every step`, but the markers only accepted the older `[dsh-purge-87] hang needle uses LF`, so it read as skipped every round. #87 gains the second marker plus `markersAny`, so either generation counts.
+- #40's 0.3.0 `presentation` anchor writes `complete prompt keeps inject`, which was missing from the marker list (all three existing entries carried the waterfall / agent-instructions suffix) and likewise read as skipped. Added.
+- Measured on the real 0.3.0-rc.1 install: applied 62 → **64**, skipped down to zero. The remaining `#71 missing_file` and 14 `na` rows are expected (liangshen preset, hooks plugins, desktop-shell are absent here).
+- Marker matching only; no replacement logic changed. Both patches were already written correctly — this release makes the status tell the truth.
+
 # 1.1.73
 
 ## 中文
