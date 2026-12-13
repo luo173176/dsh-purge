@@ -1,3 +1,29 @@
+# 1.1.73
+
+## 中文
+
+- 版本 **1.1.73**，适配 DeepSeek Harness **0.3.0-rc.1**。
+- 0.3.0 把沙箱错误换成 `SandboxEscalationError(msg, code)`，加宽失败文案也改了。#13 / #14 / #35 跟进新形态（含 `host` 变体 reason、`cancelled` 的 `throwIfAborted`）。
+- `dsh-tools` 拆包：审批实现在 `lib/shared-<hash>.js`，run_code 描述迁到 `dsh-tool-registry-ptc`。新增 `dsh-tools-shared`（按前缀扫目录，不写死哈希名）与 `dsh-tools-ptc-registry` 两个文件键，#60 / #62 恢复命中；#62 改到新的 `approvalDenial()` 写法。
+- `systemPrompt.assemble` 改成对象入参（带 `modelSelection` / `toolStep`），系统提示改为 `assembly.systemUpdates()` 事件流。#74 跟进新签名；**#87 改在 systemUpdates 产出的消息上挂全文注入**——0.3.0 的 `retry && !needsRebuild` 直接返回空数组，正是「旧提示被钉住」的根因，现在每步都会补齐。
+- `inHistory` 判定从 agent-loop 迁到 `dsh-llm-deepseek`，#55 双锚点覆盖新旧两代宿主。
+- #40 改到新的 `presentation` 对象形态（complete 段不再吃掉操作者注入）。
+- #17 `editIntent` 收成 `requirePresent` 转发、#18 `observe` 改两参且去掉 block 分支，均补新锚点。
+- #56 / #77 / #80 的目标代码在 0.3.0 已重写或移除，标记 `obsolete`：状态显示「已失效」并计入已就绪，不再长期挂 skipped 让人误以为漏洗。
+- 实测（真实 0.3.0 安装树）：skipped 16 → 1，可写补丁 51 → 63。副本链式实跑全部 changed + 幂等，14 个模块 `node --check` 通过。
+
+## English
+
+- **1.1.73**, targeting DeepSeek Harness **0.3.0-rc.1**.
+- 0.3.0 moved sandbox errors to `SandboxEscalationError(msg, code)` and reworded the widening failure. #13 / #14 / #35 follow the new shape (host-variant reason, `throwIfAborted` on `cancelled`).
+- `dsh-tools` split its approval code into `lib/shared-<hash>.js`, and the run_code descriptions moved to `dsh-tool-registry-ptc`. New file keys `dsh-tools-shared` (scans the directory by prefix instead of hard-coding the hash) and `dsh-tools-ptc-registry` restore #60 / #62; #62 now targets the `approvalDenial()` form.
+- `systemPrompt.assemble` takes an object (with `modelSelection` / `toolStep`) and the system prompt is an `assembly.systemUpdates()` event stream. #74 follows the new signature; **#87 now hangs the full inject on the messages systemUpdates produces** — 0.3.0 returns an empty array on `retry && !needsRebuild`, which is exactly why the old prompt stayed pinned.
+- The `inHistory` decision moved from agent-loop to `dsh-llm-deepseek`; #55 covers both generations.
+- #40 targets the new `presentation` object (a complete section no longer swallows the operator inject).
+- #17 `editIntent` now forwards to `requirePresent`; #18 `observe` takes two arguments and lost its block branch. Both got new anchors.
+- #56 / #77 / #80 target code that 0.3.0 rewrote or removed, so they are marked `obsolete`: the panel shows "Obsolete" and counts them ready instead of leaving a permanent skipped row that looks like missed cleaning.
+- Measured on the real 0.3.0 install: skipped 16 → 1, writable patches 51 → 63. Chained runs on copies all changed and stayed idempotent; 14 modules pass `node --check`.
+
 # 1.1.72
 
 ## 中文
