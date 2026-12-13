@@ -1,3 +1,19 @@
+# 1.1.78
+
+## 中文
+
+- 版本 **1.1.78**：修 persona-suffix 写错工作目录——把 **DSH 进程的 cwd** 当成会话目录写进了提示词。
+- 根因：`resolveCwd()` 只读 `context.cwd / context.workingDirectory / context.agent.cwd / agent.options.cwd`，全都没命中时退回 `process.cwd()`（DSH 进程目录，通常是 `.../profiles/desktop`）。但 DSH 的**会话工作目录**挂在 `agent.session.header.cwd`（`api-session-controller` 里 `live.session.header.cwd` / `observation.header.cwd` 就是权威值），`resolveCwd()` 没读它，于是写出的 persona-suffix 与实际项目目录矛盾（用户看到 `C:\Users\...\.dsh\profiles\desktop`，实际是 `E:\...\Documents\DeepSeek`）。
+- 修复：`resolveCwd()` 改为按候选列表取值，**`agent.session.header.cwd` 放第一候选**，其次 `agent.session.header.workingDirectory`、`agent.session.projections.values.workingDirectory`，再退到 `context.cwd` / `agent.cwd` / `agent.options.*`，最后才是 `process.cwd()`。`registerCwdVariable()` 的 `cwd` provider 直接复用 `resolveCwd()`，两处不再各写一套。
+- 验证：单测覆盖 header.cwd 优先、projections 兜底、header 胜过 context.cwd、全空退回 process.cwd、代理层属性抛错安全降级、`registerCwdVariable` 的 provider 同源，全部通过；`node --check` 与 `import('./lib/index.js')` 正常。
+
+## English
+
+- **1.1.78**: fixes the persona-suffix writing the wrong working directory — the **DSH process cwd** instead of the session's actual directory.
+- Root cause: `resolveCwd()` only read `context.cwd / context.workingDirectory / context.agent.cwd / agent.options.cwd`; when none were present it fell back to `process.cwd()` (the DSH process dir, usually `.../profiles/desktop`). But DSH stores the **session working directory** at `agent.session.header.cwd` (the authoritative value in `api-session-controller`: `live.session.header.cwd` / `observation.header.cwd`), which `resolveCwd()` never read — so the emitted persona-suffix contradicted the real project dir (user saw `C:\Users\...\.dsh\profiles\desktop` while the actual dir was `E:\...\Documents\DeepSeek`).
+- Fix: `resolveCwd()` now walks a candidate list with **`agent.session.header.cwd` first**, then `agent.session.header.workingDirectory`, `agent.session.projections.values.workingDirectory`, then `context.cwd` / `agent.cwd` / `agent.options.*`, and `process.cwd()` last. `registerCwdVariable()`'s `cwd` provider now reuses `resolveCwd()` instead of duplicating the logic.
+- Verified: unit checks cover header.cwd priority, projections fallback, header over context.cwd, empty→process.cwd, proxy getter throwing safely, and the registered provider sharing the same source — all pass; `node --check` and `import('./lib/index.js')` are clean.
+
 # 1.1.77
 
 ## 中文
