@@ -1,3 +1,21 @@
+# 1.1.79
+
+## 中文
+
+- 版本 **1.1.79**：适配 **DSH 0.3.0-rc.3**，并说明升级后「提示词层已生效、宿主代码补丁层未落地（0/0，app.asar 仍为打包态）」是怎么回事、怎么办。
+- 现象解释：官方升级把 `resources/app`（上次「应用」时解开的目录）换回单文件 `app.asar`，旧的解包目录没了、`unpacked-asar.json` 里记的归档大小/mtime 也和新 asar 对不上 → `findAiBase()` 返回 null → `patches_applied / patches_total` 都是 0（`0/0`），`asar_still_sealed` 为 true。提示词层不受影响（`prompt-inject.md` 走插件自己的段落注入，插件本体从 profile 加载）。
+- 处理：**再点一次「应用」**——会重新解开新的 app.asar（`extractAsarToSide` → `resources/app`）→ 重打全部补丁 → 自动重启。面板此时会显示「补丁已丢失，请重新应用」。用 `dsh-purge --apply` 亦可。
+- 兼容验证（对 rc.3 的 app.asar 解出的 @deepseek-ai）：全量 82 项 → 64 applied / 14 na / 3 obsolete / 1 missing_file，与 rc.1 基线一致；解包器能解出 21454 个文件、@deepseek-ai 391 个包；57 项 pending 全部命中并写入，二次 apply 幂等（already 64）；36 个被改文件 `node --check` 全过。
+- 无需改补丁：0.3.0-rc.3 的代码形态与 rc.1 相同，1.1.78 的补丁集原样命中。
+
+## English
+
+- **1.1.79**: compatibility with **DSH 0.3.0-rc.3**, and an explanation of the "prompt layer effective; host code patch layer not landed (0/0, app.asar still packaged)" state.
+- What happened: the official update replaced `resources/app` (the directory the last Apply unpacked) with a single-file `app.asar` again; the old extract is gone and `unpacked-asar.json`'s recorded size/mtime no longer match → `findAiBase()` returns null → `patches_applied / patches_total` are both 0 (`0/0`) and `asar_still_sealed` is true. The prompt layer is unaffected (`prompt-inject.md` is injected by the plugin's own section; the plugin itself loads from the profile).
+- What to do: **click Apply again** — it re-extracts the new app.asar (`extractAsarToSide` → `resources/app`), re-applies all patches, and restarts automatically. The panel shows "patches lost, apply again" at this point. `dsh-purge --apply` also works.
+- Compatibility check (against the @deepseek-ai extracted from rc.3's app.asar): all 82 patches → 64 applied / 14 na / 3 obsolete / 1 missing_file, the same as the rc.1 baseline; the extractor yields 21454 files and 391 @deepseek-ai packages; all 57 pending patches match and write, second Apply is idempotent (already 64); 36 changed files pass `node --check`.
+- No patch changes needed: 0.3.0-rc.3 has the same code shape as rc.1, so the 1.1.78 patch set matches as-is.
+
 # 1.1.78
 
 ## 中文
