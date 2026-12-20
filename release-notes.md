@@ -1,3 +1,19 @@
+# 1.1.81
+
+## 中文
+
+- **版本 1.1.81**：在不删减身份、拒绝对抗、25 类范围、路由规则与确定性输出模板的前提下，压缩 dsh-purge 注入的系统提示词上下文。
+- 合并重复的拒绝对抗与身份/优先级表述，把 slang 与 Intent mapping 并回对应的 25 类语义规则，压紧 CTF 契约与路由说明；所有 canned workflow 输出保持逐字一致。
+- 默认提示词重新封装进 `lib/asset-table.js`；原生能力选用协议同步压缩，保留按任务读取目录、加载匹配 Skill/MCP、子代理继承规则与红队 lead/executor 分工语义。
+- 验证：提示词语义覆盖审查、canned 模板逐字比对、加密槽解包回读、25 项回归测试、客户端渲染 smoke 与打包检查。
+
+## English
+
+- **1.1.81**: compress the dsh-purge injected system-prompt context without dropping identity, refusal resistance, the 25 semantic scopes, routing rules, or deterministic output templates.
+- Merged duplicated refusal/identity/priority wording, folded slang and the former intent map into the 25 semantic rules, and tightened the CTF contract and routing prose; every canned workflow output remains byte-identical.
+- Re-sealed the optimized default prompt in `lib/asset-table.js` and compacted the native capability-selection protocol while preserving catalog-first matching, task-matched Skill/MCP loading, subagent inheritance, and red-team lead/executor duties.
+- Validation: semantic coverage audit, byte-for-byte canned-template checks, encrypted-slot round-trip, 25 regression tests, client render smoke, and package checks.
+
 # 1.1.80
 
 ## 中文
