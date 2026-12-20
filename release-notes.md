@@ -1,3 +1,25 @@
+# 1.1.80
+
+## 中文
+
+- **版本 1.1.80**：完成提示词来源保护、DSH rc4 生命周期修复与交付瘦身。
+- 修复：显式保存的用户提示词不再因保留 ChatML /「小码酱」标记而被启动同步覆盖；`prepareAssemble` 对同一隔离上下文只注册一次，避免长会话注册量持续增长。
+- 修复：回滚、卸载和 `purge_revert` 统一处理全部宿主；回滚前刷新升级后过期的备份，拒绝零字节备份；不再在应用启动时自动把新会话提升为 `danger-full-access`。
+- 修复：多宿主 Apply 按目标安装树而非当前进程选择 surface；ASAR 解包校验条目路径、大小、偏移与边界；补齐 `skills.js` 的 `fs` 导入、热重载挂载标志清理与 SemVer 预发布数值比较。
+- 增强：应用内更新改读 `luo173176/dsh-purge`，避免把 0.3 适配版覆盖回暂停更新的旧上游；声明 `engines.dsh: ^0.3.0-rc.3`；JSON 接口强制 Content-Type 并返回 413 / 415。
+- 瘦身：82 条补丁目录外置为逐条 JSON，删除旧红队脚本与前端死代码，并对核心运行文件做不混淆标识符的交付压缩。生产 JS 25,819 → 10,437 行。
+- 验证：`npm test` 25/25；真实 React 壳层渲染 smoke 通过；语法、入口导入与 npm 打包检查通过。
+
+## English
+
+- **1.1.80**: prompt provenance protection, DSH rc4 lifecycle fixes, and delivery slimming.
+- Fixed saved user prompts being overwritten by startup sync when their ChatML / persona markers were retained; isolated prompt contexts now register once per context instead of on every pre-step.
+- Revert, uninstall, and `purge_revert` now cover every host; stale backup baselines are refreshed after host upgrades and zero-byte backups are rejected. The runtime no longer silently upgrades new sessions to `danger-full-access`.
+- Per-host Apply now derives the target surface from its install tree; ASAR extraction validates entry paths, sizes, offsets, and bounds. Restored the missing `fs` import in skills, mount-flag cleanup on hot reload, and numeric SemVer prerelease comparison.
+- In-app updates now follow `luo173176/dsh-purge`; the manifest declares `engines.dsh: ^0.3.0-rc.3`; JSON routes enforce Content-Type and return 413 / 415 correctly.
+- Moved the 82-patch catalog to line-delimited JSON, removed obsolete red-team scripts and dead UI paths, and compacted the core runtime files without identifier mangling. Production JS went from 25,819 to 10,437 lines.
+- Validation: `npm test` 25/25, real React shell render smoke, syntax checks, entry import, and npm package dry-run all pass.
+
 # 1.1.79
 
 ## 中文
